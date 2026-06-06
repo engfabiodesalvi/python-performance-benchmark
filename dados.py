@@ -4,10 +4,15 @@ import time
 from pprint import pprint
 from collections import defaultdict
 from babel.numbers import format_currency
+from itertools import groupby
+from operator import itemgetter
 
 
 
 def alternativa_d(vendas):
+
+    # Início do processamento
+    inicio = time.perf_counter()
 
     # Dicionário para a armazenar a lista de valores totais por categoria
     vendas_por_categoria = {}    
@@ -34,10 +39,232 @@ def alternativa_d(vendas):
         # Sumariza os valores e arredonda para 2 casas decimais
         faturamento_por_categoria[categoria] = round(sum(valores), 2)
 
-    return vendas_por_categoria,faturamento_por_categoria
+    # Final do processamento
+    fim = time.perf_counter()
+
+    tempo = {
+        "inicio": inicio,
+        "fim": fim,
+        "total": fim - inicio
+    }    
+
+    return vendas_por_categoria, faturamento_por_categoria, tempo
+
+def alternativa_d_otimizada(vendas):
+
+    # Início do processamento
+    inicio = time.perf_counter()
+
+    # Dicionário para armazenar a lista de valores totais por categoria
+    vendas_por_categoria = {}    
+
+    # 1. Agrupa os valores mantendo a estrutura original, mas elimina o "if" lento
+    for venda in vendas:
+        categoria = venda["categoria"]
+        # O setdefault busca a chave; se não existir, cria a lista vazia em O(1)
+        vendas_por_categoria.setdefault(categoria, []).append(venda["valor_total"])
+
+    # Dicionário final para armazenar o resultado da soma
+    faturamento_por_categoria = {}
+
+    # 2. Otimização com map: delega o loop de soma para o interpretador em C
+    # Mantém a originalidade de usar o sum() por categoria
+    for categoria, valores in vendas_por_categoria.items():
+        faturamento_por_categoria[categoria] = round(sum(valores), 2)
+
+    # Final do processamento
+    fim = time.perf_counter()
+
+    tempo = {
+        "inicio": inicio,
+        "fim": fim,
+        "total": fim - inicio
+    }    
+
+    return vendas_por_categoria, faturamento_por_categoria, tempo
+
+def alternativa_d_max_otimizada(vendas):
+    # Início do processamento
+    inicio = time.perf_counter()
+
+    # Otimização Máxima 1: Inicializa um dicionário especializado em listas
+    vendas_por_categoria = defaultdict(list)    
+
+    # 1. Agrupa os valores sem nenhuma checagem ou criação redundante na memória
+    for venda in vendas:
+        vendas_por_categoria[venda["categoria"]].append(venda["valor_total"])
+
+    # 2. Otimização Máxima 2: Compreensão de dicionário para a soma
+    # Mais rápido que o loop for manual porque o bytecode do Python otimiza compreensões
+    faturamento_por_categoria = {
+        categoria: round(sum(valores), 2)
+        for categoria, valores in vendas_por_categoria.items()
+    }
+
+    # Final do processamento
+    fim = time.perf_counter()
+
+    tempo = {
+        "inicio": inicio,
+        "fim": fim,
+        "total": fim - inicio
+    }    
+
+    # Convertemos de volta para dict comum apenas para manter o tipo de retorno idêntico
+    return dict(vendas_por_categoria), faturamento_por_categoria, tempo
+
+def alternativa_b_pura(vendas):
+    # Início do processamento
+    inicio = time.perf_counter()
+
+    # 1. Obtém as categorias únicas usando um set (conjunto)
+    categorias = {venda["categoria"] for venda in vendas}
+
+    # 2. Alternativa B: Agrupa e calcula o faturamento usando compreensão de dicionário e lista
+    # Para cada categoria, uma compreensão de lista filtra e extrai os valores correspondentes
+    faturamento_por_categoria = {
+        categoria: round(sum(venda["valor_total"] for venda in vendas if venda["categoria"] == categoria), 2)
+        for categoria in categorias
+    }
+
+    # Final do processamento
+    fim = time.perf_counter()
+
+    tempo = {
+        "inicio": inicio,
+        "fim": fim,
+        "total": fim - inicio
+    }    
+
+    # Como a alternativa B calcula o total diretamente de forma concisa,
+    # não geramos um dicionário intermediário de listas como na alternativa D.
+    return faturamento_por_categoria, tempo
+
+def alternativa_b1_filtragem_separada(vendas):
+    # Esta função realiza o agrupamento por compreensão de listas em uma etapa e a soma em outra.
+
+    inicio = time.perf_counter()
+
+    # Obtém categorias únicas
+    categorias = {venda["categoria"] for venda in vendas}
+
+    # Agrupa os valores totais por categoria usando compreensão de lista
+    vendas_por_categoria = {
+        cat: [v["valor_total"] for v in vendas if v["categoria"] == cat]
+        for cat in categorias
+    }
+
+    # Calcula o faturamento somando as listas geradas
+    faturamento_por_categoria = {
+        cat: round(sum(valores), 2)
+        for cat, valores in vendas_por_categoria.items()
+    }
+
+    fim = time.perf_counter()
+    tempo = {"inicio": inicio, "fim": fim, "total": fim - inicio}
+
+    return vendas_por_categoria, faturamento_por_categoria, tempo
+
+def alternativa_b1_otimizada(vendas):
+
+    inicio = time.perf_counter()
+
+    # Otimização 1: Agrupamento em O(N) usando defaultdict
+    vendas_por_categoria = defaultdict(list)
+    for v in vendas:
+        vendas_por_categoria[v["categoria"]].append(v["valor_total"])
+
+    # Otimização 2: Compreensão de dicionário direta sobre os dados já agrupados
+    faturamento_por_categoria = {
+        cat: round(sum(valores), 2)
+        for cat, valores in vendas_por_categoria.items()
+    }
+
+    fim = time.perf_counter()
+    tempo = {"inicio": inicio, "fim": fim, "total": fim - inicio}
+
+    # Retorna o dicionário padrão convertendo o defaultdict
+    return dict(vendas_por_categoria), faturamento_por_categoria, tempo
+
+def alternativa_b2_linha_unica(vendas):
+    # Esta versão calcula o faturamento diretamente. Para manter o mesmo retorno da alternativa D, ela reconstrói o dicionário de listas separadamente através de outra compreensão.
+    # Se analisarmos o código da Variação 2, ele realiza o processo de varredura completa da lista duas vezes para cada categoria.
+
+    inicio = time.perf_counter()
+
+    categorias = {venda["categoria"] for venda in vendas}
+
+    # Calcula o faturamento diretamente usando expressão geradora interna
+    faturamento_por_categoria = {
+        cat: round(sum(v["valor_total"] for v in vendas if v["categoria"] == cat), 2)
+        for cat in categorias
+    }
+
+    # Reconstrói o formato de vendas_por_categoria exigido no retorno
+    vendas_por_categoria = {
+        cat: [v["valor_total"] for v in vendas if v["categoria"] == cat]
+        for cat in categorias
+    }
+
+    fim = time.perf_counter()
+    tempo = {"inicio": inicio, "fim": fim, "total": fim - inicio}
+
+    return vendas_por_categoria, faturamento_por_categoria, tempo
+    
+def alternativa_b3_groupby_otimizado(vendas):
+    #Esta opção utiliza o itertools.groupby. Ela gera as listas e as somas utilizando compreensões de forma muito mais rápida, pois ordena os dados previamente.   
+
+    inicio = time.perf_counter()
+
+    # Ordenação obrigatória para o funcionamento do groupby
+    vendas_ordenadas = sorted(vendas, key=lambda x: x["categoria"])
+
+    vendas_por_categoria = {}
+    faturamento_por_categoria = {}
+
+    # Agrupa e calcula usando compreensão de lista sobre os grupos
+    for categoria, grupo in groupby(vendas_ordenadas, key=lambda x: x["categoria"]):
+        # Extrai os valores do grupo atual em uma lista por compreensão
+        valores = [venda["valor_total"] for venda in grupo]
+        
+        vendas_por_categoria[categoria] = valores
+        faturamento_por_categoria[categoria] = round(sum(valores), 2)
+
+    fim = time.perf_counter()
+    tempo = {"inicio": inicio, "fim": fim, "total": fim - inicio}
+
+    return vendas_por_categoria, faturamento_por_categoria, tempo
+     
+def alternativa_b3_otimizada(vendas):
+    inicio = time.perf_counter()
+
+    # Otimização 1: Extrai e ordena apenas os pares essenciais (categoria, valor)
+    # itemgetter é implementado em C e é muito mais rápido que funções lambda
+    extrator = itemgetter("categoria", "valor_total")
+    dados_essenciais = sorted((extrator(v) for v in vendas), key=itemgetter(0))
+
+    vendas_por_categoria = {}
+    faturamento_por_categoria = {}
+
+    # Otimização 2: O groupby agora itera sobre tuplas leves indexadas na memória
+    for categoria, grupo in groupby(dados_essenciais, key=itemgetter(0)):
+        # Extrai os valores diretamente da tupla (cat, valor) -> v[1]
+        valores = [v[1] for v in grupo]
+        
+        vendas_por_categoria[categoria] = valores
+        faturamento_por_categoria[categoria] = round(sum(valores), 2)
+
+    fim = time.perf_counter()
+    tempo = {"inicio": inicio, "fim": fim, "total": fim - inicio}
+
+    return vendas_por_categoria, faturamento_por_categoria, tempo
+
+# Imprime tempo processamento da alternativa
+def imprime_tempo_alternativa(alternativa, tempo, descricao):
+    print(f"> {alternativa:<25.25}: {f"{tempo * 1e3:,.3f}":>10} milissegundos | {descricao}")
 
 # Imprime categoria e valor total formatado
-def imprime_categoria_total(categoria, valor_total):
+def imprime_categoria_total(categoria, valor_total, categorias, faturamento_por_categoria):
     largura_categoria = max(len(item_categoria) for item_categoria in categorias) + 1
     largura_maior_valor_total = max(len(f"{valor:,.2f}") for valor in faturamento_por_categoria.values())
 
@@ -215,7 +442,7 @@ produtos_por_categoria = {
 # Lista de vendas
 vendas = list()
 
-for id in range(1000):
+for id in range(500_000):
 
     random_categoria = random.choice(categorias)
     random_produto = random.choice(produtos_por_categoria[random_categoria])
@@ -244,47 +471,102 @@ for id in range(1000):
 # pprint(alternativa_d(vendas), sort_dicts=False)
 
 # Exibe o resultado final na tela
-print("Valor total por categoria:")       
-vendas_por_categoria, faturamento_por_categoria = alternativa_d(vendas)
-
 print("\n")
+print("Alternativas:")
 
-# Conversão do formato decimal americano para o formato decimal brasilero
-print("Conversão do formato decimal americano para o formato decimal brasilero")
-print("\n")
+vendas_por_categoria_d, faturamento_por_categoria_d, tempo_d = alternativa_d(vendas)
+vendas_por_categoria_d_oti, faturamento_por_categoria_d_oti, tempo_d_oti = alternativa_d_otimizada(vendas)
+vendas_por_categoria_d_max_oti, faturamento_por_categoria_d_max_oti, tempo_d_max_oti = alternativa_d_max_otimizada(vendas)
 
-# 1 - Padrão decimal brasileiro - Usando a f-string- Método Rápido e Manual
-print(f"1 - Padrão decimal brasileiro - Usando a f-string - Método Rápido e Manual")
-print("\n")
+faturamento_por_categoria_b, tempo_b_pura = alternativa_b_pura(vendas)
 
-for categoria, total in faturamento_por_categoria.items():  
-    # Utilizar , e . antes de 2f para adicionar as separações de milhar e decimal
-    # Depois utilizar .replace() para substituir "," para "X", "." para "," e "X" para "." 
-    total_formatado =  f"R$ {total:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")    
-    imprime_categoria_total(categoria, total_formatado)
+vendas_por_categoria_b1, faturamento_por_categoria_b1, tempo_b1 = alternativa_b1_filtragem_separada(vendas)
+vendas_por_categoria_b1_oti, faturamento_por_categoria_b1_oti, tempo_b1_oti = alternativa_b1_otimizada(vendas)
+
+vendas_por_categoria_b2, faturamento_por_categoria_b2, tempo_b2 = alternativa_b2_linha_unica(vendas)
+
+vendas_por_categoria_b3, faturamento_por_categoria_b3, tempo_b3 = alternativa_b3_groupby_otimizado(vendas)
+vendas_por_categoria_b3_oti, faturamento_por_categoria_b3_oti, tempo_b3_oti = alternativa_b3_otimizada(vendas)
+
+#print(f"- Processamento: {f"{tempo_d["total"] * 1e3:,.3f}".replace(",", "X").replace(".", ",").replace("X", ".")} milissegundos")
+
+# Ordem de Processamento: O(N) - Linear
+imprime_tempo_alternativa("D", tempo_d["total"], "Ordem O(N) - Linear")
+
+# Ordem de Processamento: O(N) - Linear
+imprime_tempo_alternativa("D otimizada", tempo_d_oti["total"], "Ordem O(N) - Linear")
+
+# Ordem de Processamento: O(N) - Linear
+imprime_tempo_alternativa("D max otimizada", tempo_d_max_oti["total"], "Ordem O(N) - Linear")
+
+# Ordem de Processamento: O(N x K) - Quadrática/Polinomial (onde K é o número de categorias únicas).
+imprime_tempo_alternativa("B pura (B2 otimizada)", tempo_b_pura["total"], "Ordem O(N x K) - Quadrática/Polinomial (onde K é o número de categorias únicas)")
+
+# Ordem de Processamento: O(N x K) - Quadrática/Polinomial
+imprime_tempo_alternativa("B1 filtragem separada", tempo_b1["total"], "Ordem O(N x K) - Quadrática/Polinomial")
+
+# Ordem de Processamento: O(N) - Linear
+imprime_tempo_alternativa("B1 otimizada", tempo_b1_oti["total"], "Ordem O(N) - Linear")
+
+# Ordem de Processamento: O(N x K) - Quadrática/Polinomial
+# Realiza o prcesso de varredura completa da lista duas vezes para cada categoria.
+imprime_tempo_alternativa("B2 Linha única", tempo_b2["total"], "Ordem O(N x K) - Quadrática/Polinomial (onde K é o número de categorias únicas)")
+
+# Ordem de Processamento: O(N log N) - Linearitmica
+imprime_tempo_alternativa("B3 otimizada com groupby", tempo_b3["total"], "Ordem O(N log N) - Linearitmica")
+
+# Ordem de Processamento: O(N log N) - Linearitmica com redução drástica na constante de tempo
+imprime_tempo_alternativa("B3 otimizada", tempo_b3_oti["total"], "Ordem O(N log N) - Linearitmica com redução drástica na constante de tempo")
+
+# imprime_cabecalho = True
+# imprime_conversao_1 = True
+# imprime_conversao_2 = True
+# imprime_conversao_3 = True
+
+# if (imprime_cabecalho):
+#     print("\n")
+#     print("Valor total por categoria:")
+#     print("\n")
+#     # Conversão do formato decimal americano para o formato decimal brasilero
+#     print("Conversão do formato decimal americano para o formato decimal brasilero")
+#     print("\n")
+
+# if (imprime_conversao_1):
+#     # 1 - Padrão decimal brasileiro - Usando a f-string- Método Rápido e Manual
+#     print(f"1 - Padrão decimal brasileiro - Usando a f-string - Método Rápido e Manual")
+#     print("\n")
+
+#     for categoria, total in faturamento_por_categoria.items():  
+#         # Utilizar , e . antes de 2f para adicionar as separações de milhar e decimal
+#         # Depois utilizar .replace() para substituir "," para "X", "." para "," e "X" para "." 
+#         total_formatado =  f"R$ {total:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")    
+#         imprime_categoria_total(categoria, total_formatado)
+        
+#         print("\n")   
+
+# if (imprime_conversao_2):
+#     # 2 - Padrão decimal brasileiro - Usando o Módulo Locale - Método Oficial e Automático
+#     print(f"2 - Padrão decimal brasileiro - Usando o Módulo Locale - Método Oficial e Automático")
+#     print("\n")
+
+#     # Define a localização para o padrão brasileiro
+#     locale.setlocale(locale.LC_ALL, 'pt_BR.UFT-8')
+
+#     for categoria, total in faturamento_por_categoria.items():  
+#         # O parâmetro grouping=True ativa o separador de milhar
+#         total_formatado =  locale.currency(total, grouping=True)    
+#         imprime_categoria_total(categoria, total_formatado)
+
+#     print("\n")   
+
+# if (imprime_conversao_3):
+#     # 3 - Padrão decimal brasileiro - Usando a Biblioteca Babel - Ideal para Web/Projetos Grandes
+#     print(f"3 - Padrão decimal brasileiro - Usando a Biblioteca Babel - Ideal para Web/Projetos Grandes")
+#     print("\n")
+
+#     for categoria, total in faturamento_por_categoria.items():
+#         # Formata diretamente para a moeda desejada
+#         total_formatado = format_currency(total, "BRL", locale='pt_BR')      
+#         imprime_categoria_total(categoria, total_formatado)
     
-
-print("\n")   
-
-# 2 - Padrão decimal brasileiro - Usando o Módulo Locale - Método Oficial e Automático
-print(f"2 - Padrão decimal brasileiro - Usando o Módulo Locale - Método Oficial e Automático")
-print("\n")
-
-# Define a localização para o padrão brasileiro
-locale.setlocale(locale.LC_ALL, 'pt_BR.UFT-8')
-
-for categoria, total in faturamento_por_categoria.items():  
-    # O parâmetro grouping=True ativa o separador de milhar
-    total_formatado =  locale.currency(total, grouping=True)    
-    imprime_categoria_total(categoria, total_formatado)
-
-print("\n")   
-
-# 3 - Padrão decimal brasileiro - Usando a Biblioteca Babel - Ideal para Web/Projetos Grandes
-print(f"3 - Padrão decimal brasileiro - Usando a Biblioteca Babel - Ideal para Web/Projetos Grandes")
-print("\n")
-
-for categoria, total in faturamento_por_categoria.items():
-    # Formata diretamente para a moeda desejada
-    total_formatado = format_currency(total, "BRL", locale='pt_BR')      
-    imprime_categoria_total(categoria, total_formatado)
+#     print("\n")  
