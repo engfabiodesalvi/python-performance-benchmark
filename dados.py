@@ -259,6 +259,72 @@ def alternativa_b3_otimizada(vendas):
 
     return vendas_por_categoria, faturamento_por_categoria, tempo
 
+# Imprime a soma dos valores das vendas agrupados por categoria
+def imprime_total_vendas_categoria(alternativa, categorias, faturamento_por_categoria, padrao_decimal = 1):
+
+    imprime_conversao_1 = False
+    imprime_conversao_2 = False
+    imprime_conversao_3 = False
+
+    match tipo_conversao:
+        case 1:
+            imprime_conversao_1 = True
+        case 2:
+            imprime_conversao_2 = True
+        case 3:
+            imprime_conversao_3 = True
+        case _:
+            imprime_conversao_1 = True
+    
+    print("---------------------------")
+    print(f"{alternativa} - Valor total por categoria")
+    # print("\n")
+    # Conversão do formato decimal americano para o formato decimal brasilero
+    # print("Conversão do formato decimal americano para o formato decimal brasilero")
+    # print("\n")
+
+    if (imprime_conversao_1):
+        # 1 - Padrão decimal brasileiro - Usando a f-string- Método Rápido e Manual
+        # print(f"Padrão decimal brasileiro - Usando a f-string - Método Rápido e Manual")
+        # print("\n")
+
+        for categoria, total in faturamento_por_categoria.items():  
+            # Utilizar , e . antes de 2f para adicionar as separações de milhar e decimal
+            # Depois utilizar .replace() para substituir "," para "X", "." para "," e "X" para "." 
+            total_formatado =  f"R$ {total:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")    
+            imprime_categoria_total(categoria, total_formatado, categorias, faturamento_por_categoria)
+            
+        # print("\n")   
+
+    if (imprime_conversao_2):
+        # 2 - Padrão decimal brasileiro - Usando o Módulo Locale - Método Oficial e Automático        
+        # print(f"Padrão decimal brasileiro - Usando o Módulo Locale - Método Oficial e Automático")
+        print("\n")
+
+        # Define a localização para o padrão brasileiro
+        locale.setlocale(locale.LC_ALL, 'pt_BR.UFT-8')
+
+        for categoria, total in faturamento_por_categoria.items():  
+            # O parâmetro grouping=True ativa o separador de milhar
+            total_formatado =  locale.currency(total, grouping=True)    
+            imprime_categoria_total(categoria, total_formatado, categorias, faturamento_por_categoria)
+
+        # print("\n")   
+
+    if (imprime_conversao_3):
+        # 3 - Padrão decimal brasileiro - Usando a Biblioteca Babel - Ideal para Web/Projetos Grandes
+        # print(f"Padrão decimal brasileiro - Usando a Biblioteca Babel - Ideal para Web/Projetos Grandes")
+        #print("\n")
+
+        for categoria, total in faturamento_por_categoria.items():
+            # Formata diretamente para a moeda desejada
+            total_formatado = format_currency(total, "BRL", locale='pt_BR')      
+            imprime_categoria_total(categoria, total_formatado, categorias, faturamento_por_categoria)
+        
+        # print("\n")    
+
+    print("---------------------------")  
+
 # Imprime tempo processamento da alternativa
 def imprime_tempo_alternativa(alternativa, tempo, descricao):
     print(f"> {alternativa:<25.25}: {f"{tempo * 1e3:,.3f}":>10} milissegundos | {descricao}")
@@ -442,7 +508,7 @@ produtos_por_categoria = {
 # Lista de vendas
 vendas = list()
 
-for id in range(500_000):
+for id in range(1_000):
 
     random_categoria = random.choice(categorias)
     random_produto = random.choice(produtos_por_categoria[random_categoria])
@@ -517,6 +583,23 @@ imprime_tempo_alternativa("B3 otimizada com groupby", tempo_b3["total"], "Ordem 
 
 # Ordem de Processamento: O(N log N) - Linearitmica com redução drástica na constante de tempo
 imprime_tempo_alternativa("B3 otimizada", tempo_b3_oti["total"], "Ordem O(N log N) - Linearitmica com redução drástica na constante de tempo")
+
+# Impressão dos dados da soma das compras agrupadas por categoria
+
+# 1 - Padrão decimal brasileiro - Usando a f-string- Método Rápido e Manual
+# 2 - Padrão decimal brasileiro - Usando o Módulo Locale - Método Oficial e Automático
+# 3 - Padrão decimal brasileiro - Usando a Biblioteca Babel - Ideal para Web/Projetos Grandes
+tipo_padrao = 3
+
+imprime_total_vendas_categoria("D", categorias, faturamento_por_categoria_d, tipo_padrao)
+imprime_total_vendas_categoria("D otimizada", categorias, faturamento_por_categoria_d_oti, tipo_padrao)
+imprime_total_vendas_categoria("D max otimizada", categorias, faturamento_por_categoria_d_max_oti, tipo_padrao)
+imprime_total_vendas_categoria("B pura (B2 otimizada)", categorias, faturamento_por_categoria_b, tipo_padrao)
+imprime_total_vendas_categoria("B1 filtragem separada", categorias, faturamento_por_categoria_b1, tipo_padrao)
+imprime_total_vendas_categoria("B1 otimizada", categorias, faturamento_por_categoria_b1_oti, tipo_padrao)
+imprime_total_vendas_categoria("B2 Linha única", categorias, faturamento_por_categoria_b2, tipo_padrao)
+imprime_total_vendas_categoria("B3 otimizada com groupby", categorias, faturamento_por_categoria_b3, tipo_padrao)
+imprime_total_vendas_categoria("B3 otimizada", categorias, faturamento_por_categoria_b3_oti, tipo_padrao)
 
 # imprime_cabecalho = True
 # imprime_conversao_1 = True
