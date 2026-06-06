@@ -1,5 +1,55 @@
-from pprint import pprint
 import random
+import locale
+import time
+from pprint import pprint
+from collections import defaultdict
+from babel.numbers import format_currency
+
+
+
+def alternativa_d(vendas):
+
+    # Dicionário para a armazenar a lista de valores totais por categoria
+    vendas_por_categoria = {}    
+
+    # 1. Agrupa os valores totais de cada venda na sua respectiva categoria
+    for venda in vendas:
+
+        categoria = venda["categoria"]
+        valor_total = venda["valor_total"]
+
+
+        # Cria a lista para a categoria se ela ainda não existir
+        if categoria not in vendas_por_categoria:
+            vendas_por_categoria[categoria] = []
+
+        vendas_por_categoria[categoria].append(valor_total)
+
+    # Dicionário final para armazenar o resultado da soma
+    faturamento_por_categoria = {}
+
+    # 2. Calcula o valor total de cada categoria utilizando a função sum()
+    for categoria, valores in vendas_por_categoria.items():
+
+        # Sumariza os valores e arredonda para 2 casas decimais
+        faturamento_por_categoria[categoria] = round(sum(valores), 2)
+
+    return vendas_por_categoria,faturamento_por_categoria
+
+# Imprime categoria e valor total formatado
+def imprime_categoria_total(categoria, valor_total):
+    largura_categoria = max(len(item_categoria) for item_categoria in categorias) + 1
+    largura_maior_valor_total = max(len(f"{valor:,.2f}") for valor in faturamento_por_categoria.values())
+
+    # Espaço Não-Quebrável (Non-Breaking Space - \xa0) inserido pelo Babel
+    if (valor_total.find("\xa0", 0)):
+        valor_total = valor_total.replace("\xa0", " ") 
+
+    posicao_espaco = valor_total.find(" ", 0) 
+    # print(posicao_espaco)
+    
+    # print(f"- {categoria:{largura_categoria}}: {valor_total[:posicao_espaco]}")
+    print(f"- {categoria:{largura_categoria}}: {valor_total[:posicao_espaco]}{valor_total[posicao_espaco + 1:]:>{largura_maior_valor_total + 1}}")    
 
 # Lista com 15 categorias
 categorias = [
@@ -19,7 +69,7 @@ categorias = [
     "Pet",
     "Papelaria"
 ]
-print(type(categorias))
+# print(type(categorias))
 
 # Dicionário de produtos 20 produtos por categoria
 produtos_por_categoria = {
@@ -159,22 +209,82 @@ produtos_por_categoria = {
         "Régua de Alumínio 30cm", "Calculadora Científica Escolar"
     ]
 }
-print(type(produtos_por_categoria))
+# print(type(produtos_por_categoria))
 
-# Dicionário de vendas
+
+# Lista de vendas
 vendas = list()
 
-for id in range(10):
+for id in range(1000):
+
     random_categoria = random.choice(categorias)
     random_produto = random.choice(produtos_por_categoria[random_categoria])
-    print(f"{id} - Categoria: {random_categoria}, Produto: {random_produto}")
+    # print(f"{id} - Categoria: {random_categoria}, Produto: {random_produto}")
+
+    random_quantidade = random.randint(1, 10)
+
+    random_preco = round(random.uniform(10, 5000), 2)
+    # random_1 = round(random_preco, 2)
+    # print(f"Preço: {random_preco} {random_1}")
+
     vendas.append(
         {
             "id_venda": id,
             "categoria": random_categoria,
             "produto": random_produto,
-            
+            "cliente_id": random.randint(1, 100000),
+            "quantidade": random_quantidade,
+            "valor_unitario": random_preco,
+            "valor_total": round(random_quantidade * random_preco, 2)
         }
     )
 
-pprint(vendas)    
+# pprint(vendas, sort_dicts=False)    
+
+# pprint(alternativa_d(vendas), sort_dicts=False)
+
+# Exibe o resultado final na tela
+print("Valor total por categoria:")       
+vendas_por_categoria, faturamento_por_categoria = alternativa_d(vendas)
+
+print("\n")
+
+# Conversão do formato decimal americano para o formato decimal brasilero
+print("Conversão do formato decimal americano para o formato decimal brasilero")
+print("\n")
+
+# 1 - Padrão decimal brasileiro - Usando a f-string- Método Rápido e Manual
+print(f"1 - Padrão decimal brasileiro - Usando a f-string - Método Rápido e Manual")
+print("\n")
+
+for categoria, total in faturamento_por_categoria.items():  
+    # Utilizar , e . antes de 2f para adicionar as separações de milhar e decimal
+    # Depois utilizar .replace() para substituir "," para "X", "." para "," e "X" para "." 
+    total_formatado =  f"R$ {total:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")    
+    imprime_categoria_total(categoria, total_formatado)
+    
+
+print("\n")   
+
+# 2 - Padrão decimal brasileiro - Usando o Módulo Locale - Método Oficial e Automático
+print(f"2 - Padrão decimal brasileiro - Usando o Módulo Locale - Método Oficial e Automático")
+print("\n")
+
+# Define a localização para o padrão brasileiro
+locale.setlocale(locale.LC_ALL, 'pt_BR.UFT-8')
+
+for categoria, total in faturamento_por_categoria.items():  
+    # O parâmetro grouping=True ativa o separador de milhar
+    total_formatado =  locale.currency(total, grouping=True)    
+    imprime_categoria_total(categoria, total_formatado)
+
+print("\n")   
+
+# 3 - Padrão decimal brasileiro - Usando a Biblioteca Babel - Ideal para Web/Projetos Grandes
+print(f"3 - Padrão decimal brasileiro - Usando a Biblioteca Babel - Ideal para Web/Projetos Grandes")
+print("\n")
+
+for categoria, total in faturamento_por_categoria.items():
+    # Formata diretamente para a moeda desejada
+    total_formatado = format_currency(total, "BRL", locale='pt_BR')      
+    imprime_categoria_total(categoria, total_formatado)
