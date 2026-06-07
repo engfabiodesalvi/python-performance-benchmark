@@ -7,6 +7,15 @@ from babel.numbers import format_currency
 from itertools import groupby
 from operator import itemgetter
 
+# Questão 16: Uma equipe de análise de dados está desenvolvendo um sistema para identificar padrões de compra em um conjunto de dados de vendas.
+# Eles precisam agrupar as vendas por categoria de produto e calcular o valor total de vendas para cada categoria.
+# Considerando a necessidade de alta performance e a utilização de estruturas de dados nativas do Python, qual seria a abordagem mais eficiente?
+# 
+# A) Utilizar tuplas para armazenar as vendas e dicionários para agrupar as vendas por categoria, calculando o valor utilizando um laço for. 
+# B) Utilizar uma combinação de dicionários e compreensão de listas para a agrupar as vendas por categoria e calcular total de forma concisa e eficiente. 
+# C) Utilizar conjuntos para armazenar as categorias de produtos e, em seguida, iterar sobre as vendas, calculando o valor total para cada categoria. 
+# D) Utilizar dicionários para agrupar as vendas por categorias e calcular o valor total, utilizando a função sum() para somar os valores. 
+# E) Utilizar listas para armazenar as vendas e iterar sobre elas, calculando o valor total para cada categria.
 
 
 def alternativa_d(vendas):
@@ -266,7 +275,7 @@ def imprime_total_vendas_categoria(alternativa, categorias, faturamento_por_cate
     imprime_conversao_2 = False
     imprime_conversao_3 = False
 
-    match tipo_conversao:
+    match padrao_decimal:
         case 1:
             imprime_conversao_1 = True
         case 2:
@@ -508,7 +517,7 @@ produtos_por_categoria = {
 # Lista de vendas
 vendas = list()
 
-for id in range(1_000):
+for id in range(500_000):
 
     random_categoria = random.choice(categorias)
     random_produto = random.choice(produtos_por_categoria[random_categoria])
