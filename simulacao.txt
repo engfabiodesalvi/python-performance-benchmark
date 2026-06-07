@@ -1,0 +1,172 @@
+Alternativas:
+> D                        :     94.649 milissegundos | Ordem O(N) - Linear
+> D otimizada              :     75.052 milissegundos | Ordem O(N) - Linear
+> D max otimizada          :     57.009 milissegundos | Ordem O(N) - Linear
+> B pura (B2 otimizada)    :    394.594 milissegundos | Ordem O(N x K) - Quadrática/Polinomial (onde K é o número de categorias únicas)
+> B1 filtragem separada    :    373.229 milissegundos | Ordem O(N x K) - Quadrática/Polinomial
+> B1 otimizada             :     57.527 milissegundos | Ordem O(N) - Linear
+> B2 Linha única           :    743.258 milissegundos | Ordem O(N x K) - Quadrática/Polinomial (onde K é o número de categorias únicas)
+> B3 otimizada com groupby :    246.819 milissegundos | Ordem O(N log N) - Linearitmica
+> B3 otimizada             :    500.069 milissegundos | Ordem O(N log N) - Linearitmica com redução drástica na constante de tempo
+---------------------------
+D - Valor total por categoria
+- Moveis      : R$ 459.578.522,78
+- Saude       : R$ 458.638.141,53
+- Telefonia   : R$ 462.067.424,40
+- Livros      : R$ 455.304.424,37
+- Ferramentas : R$ 461.070.928,54
+- Papelaria   : R$ 457.707.233,53
+- Pet         : R$ 460.787.465,36
+- Eletronicos : R$ 464.561.102,06
+- Beleza      : R$ 462.686.289,74
+- Brinquedos  : R$ 460.532.572,52
+- Informatica : R$ 460.270.644,25
+- Automotivo  : R$ 462.074.648,85
+- Alimentos   : R$ 455.993.192,67
+- Moda        : R$ 462.797.030,88
+- Esportes    : R$ 458.097.792,54
+---------------------------
+---------------------------
+D otimizada - Valor total por categoria
+- Moveis      : R$ 459.578.522,78
+- Saude       : R$ 458.638.141,53
+- Telefonia   : R$ 462.067.424,40
+- Livros      : R$ 455.304.424,37
+- Ferramentas : R$ 461.070.928,54
+- Papelaria   : R$ 457.707.233,53
+- Pet         : R$ 460.787.465,36
+- Eletronicos : R$ 464.561.102,06
+- Beleza      : R$ 462.686.289,74
+- Brinquedos  : R$ 460.532.572,52
+- Informatica : R$ 460.270.644,25
+- Automotivo  : R$ 462.074.648,85
+- Alimentos   : R$ 455.993.192,67
+- Moda        : R$ 462.797.030,88
+- Esportes    : R$ 458.097.792,54
+---------------------------
+---------------------------
+D max otimizada - Valor total por categoria
+- Moveis      : R$ 459.578.522,78
+- Saude       : R$ 458.638.141,53
+- Telefonia   : R$ 462.067.424,40
+- Livros      : R$ 455.304.424,37
+- Ferramentas : R$ 461.070.928,54
+- Papelaria   : R$ 457.707.233,53
+- Pet         : R$ 460.787.465,36
+- Eletronicos : R$ 464.561.102,06
+- Beleza      : R$ 462.686.289,74
+- Brinquedos  : R$ 460.532.572,52
+- Informatica : R$ 460.270.644,25
+- Automotivo  : R$ 462.074.648,85
+- Alimentos   : R$ 455.993.192,67
+- Moda        : R$ 462.797.030,88
+- Esportes    : R$ 458.097.792,54
+---------------------------
+---------------------------
+B pura (B2 otimizada) - Valor total por categoria
+- Alimentos   : R$ 455.993.192,67
+- Moveis      : R$ 459.578.522,78
+- Telefonia   : R$ 462.067.424,40
+- Informatica : R$ 460.270.644,25
+- Livros      : R$ 455.304.424,37
+- Papelaria   : R$ 457.707.233,53
+- Pet         : R$ 460.787.465,36
+- Brinquedos  : R$ 460.532.572,52
+- Automotivo  : R$ 462.074.648,85
+- Eletronicos : R$ 464.561.102,06
+- Ferramentas : R$ 461.070.928,54
+- Saude       : R$ 458.638.141,53
+- Moda        : R$ 462.797.030,88
+- Esportes    : R$ 458.097.792,54
+- Beleza      : R$ 462.686.289,74
+---------------------------
+---------------------------
+B1 filtragem separada - Valor total por categoria
+- Alimentos   : R$ 455.993.192,67
+- Moveis      : R$ 459.578.522,78
+- Telefonia   : R$ 462.067.424,40
+- Informatica : R$ 460.270.644,25
+- Livros      : R$ 455.304.424,37
+- Papelaria   : R$ 457.707.233,53
+- Pet         : R$ 460.787.465,36
+- Brinquedos  : R$ 460.532.572,52
+- Automotivo  : R$ 462.074.648,85
+- Eletronicos : R$ 464.561.102,06
+- Ferramentas : R$ 461.070.928,54
+- Saude       : R$ 458.638.141,53
+- Moda        : R$ 462.797.030,88
+- Esportes    : R$ 458.097.792,54
+- Beleza      : R$ 462.686.289,74
+---------------------------
+---------------------------
+B1 otimizada - Valor total por categoria
+- Moveis      : R$ 459.578.522,78
+- Saude       : R$ 458.638.141,53
+- Telefonia   : R$ 462.067.424,40
+- Livros      : R$ 455.304.424,37
+- Ferramentas : R$ 461.070.928,54
+- Papelaria   : R$ 457.707.233,53
+- Pet         : R$ 460.787.465,36
+- Eletronicos : R$ 464.561.102,06
+- Beleza      : R$ 462.686.289,74
+- Brinquedos  : R$ 460.532.572,52
+- Informatica : R$ 460.270.644,25
+- Automotivo  : R$ 462.074.648,85
+- Alimentos   : R$ 455.993.192,67
+- Moda        : R$ 462.797.030,88
+- Esportes    : R$ 458.097.792,54
+---------------------------
+---------------------------
+B2 Linha única - Valor total por categoria
+- Alimentos   : R$ 455.993.192,67
+- Moveis      : R$ 459.578.522,78
+- Telefonia   : R$ 462.067.424,40
+- Informatica : R$ 460.270.644,25
+- Livros      : R$ 455.304.424,37
+- Papelaria   : R$ 457.707.233,53
+- Pet         : R$ 460.787.465,36
+- Brinquedos  : R$ 460.532.572,52
+- Automotivo  : R$ 462.074.648,85
+- Eletronicos : R$ 464.561.102,06
+- Ferramentas : R$ 461.070.928,54
+- Saude       : R$ 458.638.141,53
+- Moda        : R$ 462.797.030,88
+- Esportes    : R$ 458.097.792,54
+- Beleza      : R$ 462.686.289,74
+---------------------------
+---------------------------
+B3 otimizada com groupby - Valor total por categoria
+- Alimentos   : R$ 455.993.192,67
+- Automotivo  : R$ 462.074.648,85
+- Beleza      : R$ 462.686.289,74
+- Brinquedos  : R$ 460.532.572,52
+- Eletronicos : R$ 464.561.102,06
+- Esportes    : R$ 458.097.792,54
+- Ferramentas : R$ 461.070.928,54
+- Informatica : R$ 460.270.644,25
+- Livros      : R$ 455.304.424,37
+- Moda        : R$ 462.797.030,88
+- Moveis      : R$ 459.578.522,78
+- Papelaria   : R$ 457.707.233,53
+- Pet         : R$ 460.787.465,36
+- Saude       : R$ 458.638.141,53
+- Telefonia   : R$ 462.067.424,40
+---------------------------
+---------------------------
+B3 otimizada - Valor total por categoria
+- Alimentos   : R$ 455.993.192,67
+- Automotivo  : R$ 462.074.648,85
+- Beleza      : R$ 462.686.289,74
+- Brinquedos  : R$ 460.532.572,52
+- Eletronicos : R$ 464.561.102,06
+- Esportes    : R$ 458.097.792,54
+- Ferramentas : R$ 461.070.928,54
+- Informatica : R$ 460.270.644,25
+- Livros      : R$ 455.304.424,37
+- Moda        : R$ 462.797.030,88
+- Moveis      : R$ 459.578.522,78
+- Papelaria   : R$ 457.707.233,53
+- Pet         : R$ 460.787.465,36
+- Saude       : R$ 458.638.141,53
+- Telefonia   : R$ 462.067.424,40
+---------------------------
